@@ -1,0 +1,47 @@
+<% content_for :title, "Замовлення — Адмін-панель" %>
+
+<div class="admin-head">
+  <div>
+    <h1>Замовлення</h1>
+    <p class="muted">Керування статусами та перегляд історії.</p>
+  </div>
+  <%= link_to "← До адмінки", admin_root_path, class: "btn btn-light" %>
+</div>
+
+<div class="tabs">
+  <%= link_to "Усі", admin_orders_path, class: ("active" if params[:status].blank?) %>
+  <% Order::STATUS_LABELS.each do |key, label| %>
+    <%= link_to label, admin_orders_path(status: key), class: ("active" if params[:status] == key) %>
+  <% end %>
+</div>
+
+<% if @orders.empty? %>
+  <p class="empty">Замовлень із таким статусом немає.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr><th>Номер</th><th>Покупець</th><th>Товари</th><th>Сума</th><th>Статус</th><th>Дата</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @orders.each do |order| %>
+        <tr>
+          <td><strong class="order-number"><%= order.number %></strong></td>
+          <td>
+            <%= order.customer_name %><br>
+            <span class="muted small"><%= order.email %></span>
+          </td>
+          <td><%= order.order_items.sum(&:quantity) %> шт.</td>
+          <td>
+            <%= money(order.total) %>
+            <% if order.free_shipping? %>
+              <br><span class="muted small">🚚 Безкоштовна доставка</span>
+            <% end %>
+          </td>
+          <td><span class="<%= order_status_class(order) %>"><%= order_status_label(order) %></span></td>
+          <td><%= l(order.created_at, format: :short) %></td>
+          <td><%= link_to "Деталі", admin_order_path(order), class: "btn btn-light btn-sm" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

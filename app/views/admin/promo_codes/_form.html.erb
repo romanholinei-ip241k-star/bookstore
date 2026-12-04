@@ -1,0 +1,43 @@
+<%= form_with model: [:admin, @promo_code], class: "form" do |f| %>
+  <% if @promo_code.errors.any? %>
+    <div class="flash flash-alert">
+      <ul>
+        <% @promo_code.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>Код
+    <%= f.text_field :code, required: true, maxlength: 20, placeholder: "BOOK10",
+                     autocomplete: "off" %>
+  </label>
+  <p class="hint">Латинські літери, цифри, «_» та «-». Код зберігається у верхньому регістрі.</p>
+
+  <label>Знижка, %
+    <%= f.number_field :discount_percent, required: true, min: 1, max: 90, step: 1 %>
+  </label>
+
+  <label>Мінімальна сума замовлення, грн
+    <%= f.number_field :minimum_total, min: 0, step: 0.01 %>
+  </label>
+
+  <label>Ліміт використань
+    <%= f.number_field :usage_limit, min: 1, step: 1, placeholder: "Без обмежень" %>
+  </label>
+
+  <label>Діє до
+    <%= f.datetime_local_field :expires_at %>
+  </label>
+  <p class="hint">Залиште порожнім, якщо промокод не має строку дії.</p>
+
+  <label class="checkbox">
+    <%= f.check_box :active %>
+    Промокод активний
+  </label>
+
+  <div class="form-actions">
+    <%= f.submit(@promo_code.new_record? ? "Створити промокод" : "Зберегти зміни",
+                 class: "btn btn-lg") %>
+    <%= link_to "Скасувати", admin_promo_codes_path, class: "btn btn-light btn-lg" %>
+  </div>
+<% end %>

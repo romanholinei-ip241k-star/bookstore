@@ -1,0 +1,114 @@
+<% content_for :title, "Замовлення #{@order.number} — Адмін-панель" %>
+
+<p class="crumbs"><%= link_to "Адмінка", admin_root_path %> › <%= link_to "Замовлення", admin_orders_path %> › <%= @order.number %></p>
+
+<div class="order-head">
+  <div>
+    <h1>
+      <span class="order-heading-label">Замовлення</span>
+      <span class="order-number"><%= @order.number %></span>
+    </h1>
+    <p class="muted">Оформлено <%= l(@order.created_at, format: :long) %></p>
+  </div>
+  <span class="<%= order_status_class(@order) %>"><%= order_status_label(@order) %></span>
+</div>
+
+<div class="order-grid">
+  <section class="order-card">
+    <h2>Товари</h2>
+    <table class="table">
+      <thead><tr><th>Книга</th><th>Ціна</th><th>К-сть</th><th>Сума</th></tr></thead>
+      <tbody>
+        <% @order.order_items.each do |item| %>
+          <tr>
+            <td>
+              <div class="cart-book">
+                <%= link_to book_path(item.book), class: "cart-cover" do %>
+                  <%= book_cover(item.book, size: :xs) %>
+                <% end %>
+                <span><%= link_to item.book.title, book_path(item.book) %></span>
+              </div>
+            </td>
+            <td><%= money(item.unit_price) %></td>
+            <td><%= item.quantity %></td>
+            <td><%= money(item.subtotal) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="right">Товари:</td>
+          <td><%= money(@order.items_total) %></td>
+        </tr>
+        <% if @order.promo_discount? %>
+          <tr class="discount-row">
+            <td colspan="3" class="right">
+              Знижка<% if @order.promo_code.present? %> (<%= @order.promo_code.code %>)<% end %>:
+            </td>
+            <td>−<%= money(@order.discount_amount) %></td>
+          </tr>
+        <% end %>
+        <tr>
+          <td colspan="3" class="right">Разом:</td>
+          <td><strong class="price"><%= money(@order.total) %></strong></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p class="delivery-note <%= @order.free_shipping? ? "delivery-free" : "delivery-paid" %>">
+      <%= delivery_note(@order) %>
+    </p>
+  </section>
+
+  <aside class="order-card">
+    <h2>Покупець</h2>
+    <p><strong><%= @order.customer_name %></strong></p>
+    <p><%= mail_to @order.email %></p>
+    <p><%= @order.phone.presence || "Телефон не вказано" %></p>
+    <p><%= @order.address %></p>
+    <% if @order.user.present? %>
+      <p class="muted small">Акаунт: <%= @order.user.email %></p>
+    <% else %>
+      <p class="muted small">Гостьове замовлення</p>
+    <% end %>
+
+    <h3>Статус</h3>
+    <% if @order.cancelled? %>
+      <p class="muted small">Замовлення скасовано. Статус змінити не можна.</p>
+    <% else %>
+      <%= form_with model: [:admin, @order], class: "status-form" do |f| %>
+        <%= f.select :status, Order::STATUS_LABELS.map { |key, label| [label, key] },
+                     {}, "aria-label": "Статус замовлення" %>
+        <%= f.submit "Оновити", class: "btn btn-sm" %>
+      <% end %>
+
+      <% if @order.cancellable? %>
+        <div class="order-admin-actions">
+          <%= button_to "Скасувати та повернути на склад",
+                        admin_order_path(@order),
+                        method: :patch,
+                        params: { order: { status: "cancelled" } },
+                        class: "btn btn-light btn-sm",
+                        form: { onsubmit: "return confirm('Скасувати замовлення та повернути книги на склад?')" } %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @order.cancelled? %>
+      <h3>Видалення</h3>
+      <p class="muted small">Скасоване замовлення можна видалити остаточно — книги вже повернено на склад.</p>
+      <div class="order-admin-actions">
+        <%= button_to "Видалити замовлення",
+                      admin_order_path(@order),
+                      method: :delete,
+                      class: "btn btn-danger btn-sm",
+                      form: { onsubmit: "return confirm('Видалити скасоване замовлення назавжди?')" } %>
+      </div>
+    <% end %>
+  </aside>
+</div>
+
+<%= render "orders/status_history", order: @order %>
+
+<div class="actions">
+  <%= link_to "← До списку замовлень", admin_orders_path, class: "btn btn-light" %>
+</div>

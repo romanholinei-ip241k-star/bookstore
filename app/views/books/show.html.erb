@@ -1,0 +1,134 @@
+<% content_for :title, "#{@book.title} — Книжковий куточок" %>
+
+<p class="crumbs">
+  <%= link_to "Каталог", books_path %> ›
+  <%= link_to @book.category.name, books_path(category_id: @book.category_id) %> ›
+  <%= @book.title %>
+</p>
+
+<div class="detail">
+  <div class="detail-cover">
+    <div class="detail-cover-inner">
+      <%= book_cover(@book, size: :lg) %>
+      <% if @book.discount_percent.positive? %>
+        <span class="badge-discount">−<%= @book.discount_percent %>%</span>
+      <% end %>
+      <% if @book.featured? %>
+        <span class="badge-featured">Хіт продажів</span>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="detail-info">
+    <span class="tag"><%= @book.category.name %></span>
+    <h1><%= @book.title %></h1>
+    <p class="muted">
+      Автор:
+      <%= link_to @book.author.name, books_path(q: @book.author.name) %>
+    </p>
+    <% if @book.rated? %>
+      <p class="detail-rating">
+        <%= rating_summary(@book) %>
+        <span class="muted small">відгуків: <%= @book.rating_count %></span>
+      </p>
+    <% end %>
+
+    <div class="price-block big">
+      <strong class="price big"><%= money(@book.price) %></strong>
+      <% if @book.discount_percent.positive? %>
+        <span class="price-old"><%= money(@book.old_price) %></span>
+        <span class="save">Ви економите <%= money(@book.old_price - @book.price) %></span>
+      <% end %>
+    </div>
+
+    <% if @book.in_stock? %>
+      <p class="ok">✔ В наявності (<%= @book.stock %> шт.)</p>
+      <%= button_to "Додати в кошик", add_cart_path(book_id: @book.id),
+                    method: :post, class: "btn btn-lg" %>
+    <% else %>
+      <p class="out">Немає в наявності</p>
+    <% end %>
+
+    <% if admin? %>
+      <div class="admin-actions">
+        <%= link_to "✏️ Редагувати", edit_book_path(@book), class: "btn btn-light btn-sm" %>
+        <%= button_to "🗑 Видалити", book_path(@book), method: :delete, class: "btn btn-light btn-sm",
+                      form: { onsubmit: "return confirm('Видалити цю книгу?')" } %>
+      </div>
+    <% end %>
+
+    <h3>Опис</h3>
+    <p><%= @book.description.presence || "Опис ще не додано." %></p>
+
+    <table class="specs">
+      <tr><th>Категорія</th><td><%= @book.category.name %></td></tr>
+      <tr><th>Сторінок</th><td><%= @book.pages.presence || "—" %></td></tr>
+      <tr><th>Рік видання</th><td><%= @book.year.presence || "—" %></td></tr>
+      <tr><th>Видавництво</th><td><%= @book.publisher.presence || "—" %></td></tr>
+      <tr><th>ISBN</th><td><%= @book.isbn.presence || "—" %></td></tr>
+      <tr><th>Мова</th><td><%= @book.language.presence || "—" %></td></tr>
+      <tr><th>Палітурка</th><td><%= @book.cover_type_label %></td></tr>
+      <tr><th>На складі</th><td><%= @book.stock %> шт.</td></tr>
+    </table>
+  </div>
+</div>
+
+<section class="reviews-section">
+  <h2>
+    Відгуки
+    <% if @book.rated? %>
+      <span class="muted reviews-average"><%= format_rating(@book.rating_average) %> з 5</span>
+    <% end %>
+  </h2>
+
+  <% if @reviews.any? %>
+    <ul class="review-list">
+      <% @reviews.each do |review| %>
+        <li class="review">
+          <div class="review-head">
+            <strong><%= review.user.name %></strong>
+            <%= rating_stars(review.rating) %>
+            <span class="muted small"><%= l(review.created_at, format: :short) %></span>
+          </div>
+          <%= simple_format(review.body) %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted">Ще немає опублікованих відгуків. Будьте першим!</p>
+  <% end %>
+
+  <% if logged_in? %>
+    <% mine = @book.reviews.find { |review| review.user_id == current_user.id } %>
+    <% if mine %>
+      <p class="hint">
+        Ви вже залишили відгук про цю книгу<% unless mine.approved? %> — він очікує модерації<% end %>.
+      </p>
+    <% elsif current_user.purchased?(@book) %>
+      <h3>Залишити відгук</h3>
+      <%= form_with model: [@book, @review], class: "form review-form" do |f| %>
+        <label>Оцінка
+          <%= f.select :rating,
+                       (1..5).map { |n| ["#{n} — #{'★' * n}", n] },
+                       { include_blank: "Оберіть оцінку" }, required: true %>
+        </label>
+        <label>Відгук
+          <%= f.text_area :body, rows: 4, required: true, maxlength: 2000,
+                          placeholder: "Що вам сподобалося або не сподобалося?" %>
+        </label>
+        <%= f.submit "Надіслати на модерацію", class: "btn" %>
+      <% end %>
+    <% else %>
+      <p class="hint">Відгуки можуть залишати лише покупці цієї книги після оформлення замовлення.</p>
+    <% end %>
+  <% else %>
+    <p class="hint"><%= link_to "Увійдіть", login_path %>, щоб залишити відгук.</p>
+  <% end %>
+</section>
+
+<% if @related.any? %>
+  <h2>Схожі книги</h2>
+  <div class="grid">
+    <%= render partial: "books/book", collection: @related, as: :book %>
+  </div>
+<% end %>

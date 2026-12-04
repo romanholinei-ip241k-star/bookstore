@@ -1,0 +1,124 @@
+<% content_for :title, "Адмін-панель — Книжковий куточок" %>
+
+<div class="admin-head">
+  <div>
+    <h1>Адмін-панель</h1>
+    <p class="muted">Керування каталогом, замовленнями та складом.</p>
+  </div>
+  <div class="admin-head-actions">
+    <%= link_to "+ Додати книгу", new_book_path, class: "btn" %>
+    <%= link_to "Книги", admin_books_path, class: "btn btn-light" %>
+    <%= link_to "Замовлення", admin_orders_path, class: "btn btn-light" %>
+    <%= link_to "Промокоди", admin_promo_codes_path, class: "btn btn-light" %>
+    <%= link_to "Відгуки", admin_reviews_path, class: "btn btn-light" %>
+  </div>
+</div>
+
+<section class="stats">
+  <div class="stat">
+    <div class="label">Книги</div>
+    <div class="value"><%= @books_count %></div>
+    <div class="hint">у каталозі</div>
+  </div>
+  <div class="stat">
+    <div class="label">Замовлення</div>
+    <div class="value"><%= @orders_count %></div>
+    <div class="hint">всього</div>
+  </div>
+  <div class="stat">
+    <div class="label">Виручка</div>
+    <div class="value"><%= money(@revenue) %></div>
+    <div class="hint">без скасованих</div>
+  </div>
+  <div class="stat">
+    <div class="label">Покупці</div>
+    <div class="value"><%= @users_count %></div>
+    <div class="hint">зареєстровано</div>
+  </div>
+  <div class="stat">
+    <div class="label">В роботі</div>
+    <div class="value"><%= @pending_orders %></div>
+    <div class="hint">нові та в обробці</div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Статуси замовлень</h2>
+  <div class="status-bars">
+    <% total = [@orders_count, 1].max %>
+    <% Order::STATUS_LABELS.each do |key, label| %>
+      <% count = @status_counts[key].to_i %>
+      <div class="status-bar-row">
+        <span class="status status-<%= key %>"><%= label %></span>
+        <div class="bar"><span style="width: <%= (count.to_f / total * 100).round(1) %>%"></span></div>
+        <strong><%= count %></strong>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<div class="admin-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Останні замовлення</h2>
+      <%= link_to "Усі →", admin_orders_path %>
+    </div>
+    <% if @recent_orders.any? %>
+      <table class="table compact">
+        <thead><tr><th>Номер</th><th>Покупець</th><th>Сума</th><th>Статус</th></tr></thead>
+        <tbody>
+          <% @recent_orders.each do |order| %>
+            <tr>
+              <td><%= link_to order.number, admin_order_path(order) %></td>
+              <td><%= order.customer_name %></td>
+              <td><%= money(order.total) %></td>
+              <td><span class="<%= order_status_class(order) %>"><%= order_status_label(order) %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted">Замовлень ще немає.</p>
+    <% end %>
+  </section>
+
+  <section class="panel">
+    <h2>Мало на складі</h2>
+    <% if @low_stock.any? %>
+      <table class="table compact">
+        <thead><tr><th>Книга</th><th>Залишок</th></tr></thead>
+        <tbody>
+          <% @low_stock.each do |book| %>
+            <tr>
+              <td><%= link_to book.title, edit_book_path(book) %><br><span class="muted small"><%= book.author.name %></span></td>
+              <td><strong class="<%= book.stock.zero? ? "out" : "" %>"><%= book.stock %> шт.</strong></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted">Усі книг достатньо на складі.</p>
+    <% end %>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Найпопулярніші книги</h2>
+  <% if @top_items.any? %>
+    <div class="top-books">
+      <% @top_items.each_with_index do |item, index| %>
+        <div class="top-book">
+          <span class="rank"><%= index + 1 %></span>
+          <%= book_cover(item.book, size: :xs) %>
+          <div>
+            <strong><%= link_to item.book.title, book_path(item.book) %></strong>
+            <span class="muted small"><%= item.book.author.name %></span>
+          </div>
+          <span class="sold"><%= item.sold %> шт.</span>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="muted">Ще немає продажів.</p>
+  <% end %>
+</section>

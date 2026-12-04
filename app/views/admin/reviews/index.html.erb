@@ -1,0 +1,50 @@
+<% content_for :title, "Відгуки — Адмін-панель" %>
+
+<div class="admin-head">
+  <div>
+    <h1>Відгуки</h1>
+    <p class="muted">Модерація відгуків покупців. На модерації: <%= @pending_count %>.</p>
+  </div>
+  <%= link_to "← До адмінки", admin_root_path, class: "btn btn-light" %>
+</div>
+
+<div class="tabs">
+  <%= link_to "Усі", admin_reviews_path, class: ("active" if params[:status].blank?) %>
+  <%= link_to "На модерації", admin_reviews_path(status: "pending"), class: ("active" if params[:status] == "pending") %>
+  <%= link_to "Опубліковані", admin_reviews_path(status: "approved"), class: ("active" if params[:status] == "approved") %>
+</div>
+
+<% if @reviews.empty? %>
+  <p class="empty">Відгуків немає.</p>
+<% else %>
+  <div class="review-list admin-review-list">
+    <% @reviews.each do |review| %>
+      <article class="review admin-review">
+        <div class="review-head">
+          <strong><%= review.user.name %></strong>
+          <%= rating_stars(review.rating) %>
+          <span class="status <%= review.approved? ? "status-completed" : "status-pending" %>">
+            <%= review.approved? ? "Опубліковано" : "На модерації" %>
+          </span>
+          <span class="muted small"><%= l(review.created_at, format: :short) %></span>
+        </div>
+        <p class="review-book">
+          Книга: <%= link_to review.book.title, book_path(review.book) %>
+        </p>
+        <p><%= review.body %></p>
+        <div class="row-actions">
+          <% if review.approved? %>
+            <%= button_to "Приховати", admin_review_path(review), method: :patch,
+                          params: { review: { approved: false } }, class: "btn btn-light btn-sm" %>
+          <% else %>
+            <%= button_to "Схвалити", admin_review_path(review), method: :patch,
+                          params: { review: { approved: true } }, class: "btn btn-sm" %>
+          <% end %>
+          <%= button_to "Видалити", admin_review_path(review), method: :delete,
+                        class: "btn btn-danger btn-sm",
+                        form: { onsubmit: "return confirm('Видалити відгук назавжди?')" } %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% end %>

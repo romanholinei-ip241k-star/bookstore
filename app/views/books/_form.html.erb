@@ -1,0 +1,106 @@
+<%= form_with model: book, class: "form", multipart: true do |f| %>
+  <% if book.errors.any? %>
+    <div class="flash flash-alert">
+      <ul>
+        <% book.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-grid">
+    <label>Назва
+      <%= f.text_field :title, required: true, maxlength: 200 %>
+    </label>
+    <label>Автор (якщо немає в базі — буде створений)
+      <%= f.text_field :author_name, required: true, maxlength: 120 %>
+    </label>
+    <label>Категорія
+      <%= f.collection_select :category_id, Category.order(:name), :id, :name,
+                              { prompt: "Оберіть…" }, required: true %>
+    </label>
+    <label>Видавництво
+      <%= f.text_field :publisher, maxlength: 160 %>
+    </label>
+    <label>ISBN
+      <%= f.text_field :isbn, maxlength: 17, placeholder: "978-617-…" %>
+    </label>
+    <label>Мова
+      <%= f.text_field :language, maxlength: 60, required: true %>
+    </label>
+    <label>Ціна, грн
+      <%= f.number_field :price, step: "0.01", min: 0.01, required: true %>
+    </label>
+    <label>Стара ціна, грн <span class="hint">(для знижки, необов'язково)</span>
+      <%= f.number_field :old_price, step: "0.01", min: 0.01 %>
+    </label>
+    <label>Кількість на складі
+      <%= f.number_field :stock, min: 0, step: 1, required: true %>
+    </label>
+    <label>Сторінок
+      <%= f.number_field :pages, min: 1, step: 1 %>
+    </label>
+    <label>Рік видання
+      <%= f.number_field :year, min: 1, max: Date.current.year + 1, step: 1 %>
+    </label>
+    <label>Тип палітурки
+      <%= f.select :cover_type, Book.cover_types.keys.map { |key| [key == "hardcover" ? "Тверда" : "М'яка", key] } %>
+    </label>
+  </div>
+
+  <label>Опис
+    <%= f.text_area :description, rows: 5 %>
+  </label>
+
+  <fieldset class="promo-fieldset">
+    <legend>Просування</legend>
+    <label class="checkbox">
+      <%= f.check_box :featured %>
+      <span>
+        <strong>Хіт продажів</strong><br>
+        <span class="hint">Показувати книгу в блоці «Рекомендуємо» на головній сторінці та додати бейдж «Хіт».</span>
+      </span>
+    </label>
+  </fieldset>
+
+  <fieldset class="cover-fieldset">
+    <legend>Обкладинка</legend>
+
+    <div class="cover-options">
+      <div class="cover-preview">
+        <%= book_cover(book, size: :sm) %>
+        <span class="hint">Поточна обкладинка</span>
+      </div>
+
+      <div class="cover-controls">
+        <label>Готова ілюстрація
+          <%= f.select :cover_key,
+                       options_for_select(Book.available_cover_keys.map { |key| [cover_key_label(key), key] }, book.cover_key),
+                       { include_blank: "Стандартна (кольорова)" } %>
+          <span class="hint">Виберіть одну з готових обкладинок видавничої серії.</span>
+        </label>
+
+        <label>Власне зображення (PNG, JPEG або WebP, до 5 МБ)
+          <%= f.file_field :cover_image, accept: "image/png,image/jpeg,image/webp" %>
+          <span class="hint">Краще завантажувати малюнок без написів — назву й автора буде накладено автоматично.</span>
+        </label>
+
+        <% if book.cover_image.attached? %>
+          <label class="checkbox">
+            <%= check_box_tag "book[remove_cover_image]", "1", false %>
+            Видалити завантажене зображення
+          </label>
+        <% end %>
+
+        <label>Колір запасного варіанта
+          <%= f.color_field :cover_color %>
+        </label>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <%= f.submit class: "btn btn-lg" %>
+    <%= link_to "Скасувати", (book.persisted? ? book_path(book) : books_path),
+                class: "btn btn-light btn-lg" %>
+  </div>
+<% end %>

@@ -1,0 +1,97 @@
+uk:
+  activerecord:
+    models:
+      book: Книга
+      author: Автор
+      category: Категорія
+      order: Замовлення
+      order_item: Позиція замовлення
+      promo_code: Промокод
+      review: Відгук
+      user: Користувач
+    attributes:
+      book:
+        title: Назва
+        description: Опис
+        price: Ціна
+        pages: Кількість сторінок
+        year: Рік видання
+        stock: Кількість на складі
+        cover_color: Колір обкладинки
+        cover_key: Готова обкладинка
+        cover_image: Зображення обкладинки
+        cover_type: Тип палітурки
+        old_price: Стара ціна
+        isbn: ISBN
+        publisher: Видавництво
+        language: Мова
+        featured: Хіт продажів
+        author: Автор
+        author_name: Автор
+        category: Категорія
+      author:
+        name: Ім'я
+        bio: Біографія
+      category:
+        name: Назва
+      order:
+        customer_name: Ім'я та прізвище
+        email: Email
+        phone: Телефон
+        address: Адреса доставки
+        total: Сума
+        status: Статус
+      promo_code:
+        code: Код
+        discount_percent: Знижка, %
+        minimum_total: Мінімальна сума
+        usage_limit: Ліміт використань
+        used_count: Використано
+        active: Активний
+        expires_at: Діє до
+      review:
+        rating: Оцінка
+        body: Відгук
+        approved: Опубліковано
+      order_item:
+        quantity: Кількість
+        unit_price: Ціна
+      user:
+        name: Ім'я
+        email: Email
+        password: Пароль
+        password_confirmation: Підтвердження пароля
+        role: Роль
+    errors:
+      models:
+        book:
+          attributes:
+            author_name:
+              blank: "вкажіть автора"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "не може бути порожнім"
+      taken: "вже використовується"
+      invalid: "має неправильний формат"
+      too_long: "занадто довге (максимум %{count} символів)"
+      too_short: "занадто коротке (мінімум %{count} символів)"
+      greater_than: "має бути більше %{count}"
+      greater_than_or_equal_to: "має бути більше або дорівнювати %{count}"
+      less_than: "має бути менше %{count}"
+      less_than_or_equal_to: "має бути менше або дорівнювати %{count}"
+      not_a_number: "має бути числом"
+      not_an_integer: "має бути цілим числом"
+      confirmation: "не збігається з %{attribute}"
+      inclusion: "має неправильне значення"
+      required: "має бути заповненим"
+  time:
+    formats:
+      default: "%d.%m.%Y %H:%M"
+      long: "%d.%m.%Y, %H:%M"
+      short: "%d.%m.%Y"
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      long: "%d.%m.%Y"
+      short: "%d.%m"

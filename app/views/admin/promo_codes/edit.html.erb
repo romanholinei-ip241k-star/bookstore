@@ -1,0 +1,8 @@
+<% content_for :title, "Редагування промокоду — Адмін-панель" %>
+
+<p class="crumbs"><%= link_to "Адмінка", admin_root_path %> › <%= link_to "Промокоди", admin_promo_codes_path %> › <%= @promo_code.code %></p>
+
+<h1>Промокод <%= @promo_code.code %></h1>
+<p class="muted">Використано <%= @promo_code.used_count %> разів<% if @promo_code.usage_limit.present? %> з <%= @promo_code.usage_limit %><% end %>.</p>
+
+<%= render "form" %>

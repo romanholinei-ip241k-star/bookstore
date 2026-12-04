@@ -1,0 +1,55 @@
+<% content_for :title, "Промокоди — Адмін-панель" %>
+
+<div class="admin-head">
+  <div>
+    <h1>Промокоди</h1>
+    <p class="muted">Знижки на оформлення замовлення.</p>
+  </div>
+  <div class="admin-head-actions">
+    <%= link_to "+ Новий промокод", new_admin_promo_code_path, class: "btn" %>
+    <%= link_to "← До адмінки", admin_root_path, class: "btn btn-light" %>
+  </div>
+</div>
+
+<% if @promo_codes.empty? %>
+  <p class="empty">Промокодів ще немає. Створіть перший, щоб дарувати знижку покупцям.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr><th>Код</th><th>Знижка</th><th>Мін. сума</th><th>Використано</th><th>Діє до</th><th>Стан</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @promo_codes.each do |promo| %>
+        <tr>
+          <td><strong><%= promo.code %></strong></td>
+          <td>−<%= promo.discount_percent %>%</td>
+          <td><%= money(promo.minimum_total) %></td>
+          <td>
+            <%= promo.used_count %>
+            <% if promo.usage_limit.present? %> / <%= promo.usage_limit %><% end %>
+          </td>
+          <td><%= promo.expires_at.present? ? l(promo.expires_at, format: :short) : "Без обмежень" %></td>
+          <td>
+            <% if promo.available? %>
+              <span class="status status-completed">Активний</span>
+            <% elsif promo.usage_limit.present? && promo.used_count >= promo.usage_limit %>
+              <span class="status status-cancelled">Вичерпано</span>
+            <% elsif promo.expires_at.present? && promo.expires_at.past? %>
+              <span class="status status-cancelled">Термін минув</span>
+            <% else %>
+              <span class="status status-pending">Вимкнено</span>
+            <% end %>
+          </td>
+          <td class="row-actions">
+            <%= link_to "Редагувати", edit_admin_promo_code_path(promo), class: "btn btn-light btn-sm" %>
+            <%= button_to "Видалити",
+                          admin_promo_code_path(promo),
+                          method: :delete,
+                          class: "btn btn-danger btn-sm",
+                          form: { onsubmit: "return confirm('Видалити промокод?')" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

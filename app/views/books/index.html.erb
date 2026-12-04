@@ -1,0 +1,93 @@
+<% content_for :title, "Каталог — Книжковий куточок" %>
+
+<section class="hero">
+  <h1>Знайдіть свою наступну улюблену книгу</h1>
+  <p>Класика, фентезі, наука та програмування — з доставкою по всій Україні.</p>
+  <div class="hero-actions">
+    <%= link_to "Переглянути каталог", books_path, class: "btn btn-lg" %>
+    <%= link_to "Новинки", books_path(sort: "new"), class: "btn btn-light btn-lg" %>
+  </div>
+</section>
+
+<% if @featured.any? && params[:q].blank? && params[:category_id].blank? && params[:sort].blank? %>
+  <section class="featured">
+    <div class="featured-head">
+      <h2>Рекомендуємо</h2>
+      <%= link_to "Усі книги →", books_path %>
+    </div>
+    <div class="featured-grid">
+      <%= render partial: "books/book", collection: @featured, as: :book %>
+    </div>
+  </section>
+<% end %>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Категорії</h3>
+    <ul class="cat-list">
+      <li>
+        <%= link_to books_path(q: params[:q], sort: params[:sort]),
+                    class: ("active" if params[:category_id].blank?) do %>
+          <span>Усі книги</span>
+          <span class="cat-count"><%= @category_counts.values.sum %></span>
+        <% end %>
+      </li>
+      <% @categories.each do |cat| %>
+        <li>
+          <%= link_to books_path(category_id: cat.id, q: params[:q], sort: params[:sort]),
+                      class: ("active" if params[:category_id].to_s == cat.id.to_s) do %>
+            <span><%= cat.name %></span>
+            <span class="cat-count"><%= @category_counts[cat.id] || 0 %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </aside>
+
+  <section class="content">
+    <div class="toolbar">
+      <span class="muted">Знайдено: <strong><%= @total_books %></strong></span>
+      <div class="toolbar-actions">
+        <% if params[:q].present? || params[:category_id].present? || params[:sort].present? %>
+          <%= link_to "Скинути фільтри", books_path, class: "btn btn-light btn-sm" %>
+        <% end %>
+        <%= form_with url: books_path, method: :get, class: "sort-form" do |f| %>
+          <%= f.hidden_field :q, value: params[:q] %>
+          <%= f.hidden_field :category_id, value: params[:category_id] %>
+          <%= f.select :sort,
+                options_for_select([["Найновіші", "new"], ["Ціна: від найменшої", "price_asc"],
+                                    ["Ціна: від найбільшої", "price_desc"], ["За назвою", "title"]],
+                                   params[:sort]),
+                {}, onchange: "this.form.requestSubmit()", "aria-label": "Сортування" %>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @books.empty? %>
+      <p class="empty">
+        Нічого не знайдено. Спробуйте змінити запит або
+        <%= link_to "переглянути всі книги", books_path %>.
+      </p>
+    <% else %>
+      <div class="grid">
+        <%= render partial: "books/book", collection: @books, as: :book %>
+      </div>
+
+      <% if @total_pages > 1 %>
+        <nav class="pagination" aria-label="Сторінки каталогу">
+          <% if @page > 1 %>
+            <%= link_to "← Назад",
+                        books_path(request.query_parameters.merge("page" => @page - 1)),
+                        class: "btn btn-light btn-sm" %>
+          <% end %>
+          <span class="muted">Сторінка <%= @page %> з <%= @total_pages %></span>
+          <% if @page < @total_pages %>
+            <%= link_to "Далі →",
+                        books_path(request.query_parameters.merge("page" => @page + 1)),
+                        class: "btn btn-light btn-sm" %>
+          <% end %>
+        </nav>
+      <% end %>
+    <% end %>
+  </section>
+</div>

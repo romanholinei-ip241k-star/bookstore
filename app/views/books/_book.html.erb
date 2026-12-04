@@ -1,0 +1,35 @@
+<article class="card">
+  <div class="card-cover-wrap">
+    <%= link_to book_path(book), "aria-label": "Детальніше про «#{book.title}»" do %>
+      <%= book_cover(book) %>
+    <% end %>
+    <% if book.discount_percent.positive? %>
+      <span class="badge-discount">−<%= book.discount_percent %>%</span>
+    <% end %>
+    <% if book.featured? %>
+      <span class="badge-featured">Хіт</span>
+    <% end %>
+  </div>
+  <div class="card-body">
+    <span class="tag"><%= book.category.name %></span>
+    <h3><%= link_to book.title, book_path(book) %></h3>
+    <p class="muted"><%= book.author.name %></p>
+    <% if book.rated? %>
+      <p class="card-rating"><%= rating_summary(book) %></p>
+    <% end %>
+    <p class="small muted"><%= book.cover_type_label %> · <%= book.pages.presence || "—" %> с.</p>
+    <div class="card-foot">
+      <div class="price-block">
+        <strong class="price"><%= money(book.price) %></strong>
+        <% if book.discount_percent.positive? %>
+          <span class="price-old"><%= money(book.old_price) %></span>
+        <% end %>
+      </div>
+      <% if book.in_stock? %>
+        <%= button_to "У кошик", add_cart_path(book_id: book.id), method: :post, class: "btn btn-sm" %>
+      <% else %>
+        <span class="out">Немає</span>
+      <% end %>
+    </div>
+  </div>
+</article>

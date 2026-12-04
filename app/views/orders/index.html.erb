@@ -1,0 +1,32 @@
+<% content_for :title, "Мої замовлення — Книжковий куточок" %>
+<h1>Мої замовлення</h1>
+<p class="muted">Історія замовлень для акаунта <%= current_user.email %>.</p>
+
+<% if @orders.empty? %>
+  <p class="empty">
+    У вас ще немає замовлень. <%= link_to "Перейти до каталогу", books_path %>.
+  </p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr><th>Номер</th><th>Дата</th><th>Товари</th><th>Сума</th><th>Статус</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @orders.each do |order| %>
+        <tr>
+          <td><strong class="order-number"><%= order.number %></strong></td>
+          <td><%= l(order.created_at, format: :short) %></td>
+          <td><%= order.order_items.sum(&:quantity) %> шт.</td>
+          <td>
+            <%= money(order.total) %>
+            <% if order.free_shipping? %>
+              <br><span class="muted small">🚚 Безкоштовна доставка</span>
+            <% end %>
+          </td>
+          <td><span class="<%= order_status_class(order) %>"><%= order_status_label(order) %></span></td>
+          <td><%= link_to "Деталі", order_path(order), class: "btn btn-light btn-sm" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

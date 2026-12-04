@@ -1,0 +1,25 @@
+<% changes = order.status_changes.includes(:user).to_a %>
+<% if changes.any? %>
+  <section class="order-card order-history">
+    <h2>Історія замовлення</h2>
+    <ol class="timeline">
+      <% changes.each do |change| %>
+        <li>
+          <div class="timeline-main">
+            <% if change.from_status.present? %>
+              <span class="status status-<%= change.from_status %>"><%= change.from_label %></span>
+              <span class="timeline-arrow" aria-hidden="true">→</span>
+            <% else %>
+              <span class="timeline-created">Замовлення створено</span>
+            <% end %>
+            <span class="status status-<%= change.to_status %>"><%= change.to_label %></span>
+          </div>
+          <div class="timeline-meta">
+            <%= l(change.created_at, format: :long) %> · <%= change.actor_label %>
+            <% if change.note.present? %> · <%= change.note %><% end %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>

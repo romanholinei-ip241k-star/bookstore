@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" preserveAspectRatio="xMidYMid slice" role="img">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0.65" y2="1">
+  <stop offset="0" stop-color="#123a3a"/>
+  <stop offset="1" stop-color="#081414"/>
+</linearGradient>
+<radialGradient id="vignette" cx="50%" cy="42%" r="78%">
+  <stop offset="52%" stop-color="#000" stop-opacity="0"/>
+  <stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
+</radialGradient>
+<linearGradient id="bottomFade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#000" stop-opacity="0"/>
+  <stop offset="1" stop-color="#000" stop-opacity="0.78"/>
+</linearGradient>
+<linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#000" stop-opacity="0.6"/>
+  <stop offset="1" stop-color="#000" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+  <stop offset="0" stop-color="#f28c38" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#f28c38" stop-opacity="0"/>
+</radialGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+<filter id="grain">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+  <feColorMatrix type="saturate" values="0"/>
+</filter>
+</defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <line x1="0" y1="80" x2="600" y2="80" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="135" x2="600" y2="135" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="190" x2="600" y2="190" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="245" x2="600" y2="245" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="300" x2="600" y2="300" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="355" x2="600" y2="355" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="410" x2="600" y2="410" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="465" x2="600" y2="465" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="520" x2="600" y2="520" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="575" x2="600" y2="575" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="630" x2="600" y2="630" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="0" y1="685" x2="600" y2="685" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="60" y1="0" x2="60" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="115" y1="0" x2="115" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="170" y1="0" x2="170" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="225" y1="0" x2="225" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="280" y1="0" x2="280" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="335" y1="0" x2="335" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="390" y1="0" x2="390" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="445" y1="0" x2="445" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="500" y1="0" x2="500" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><line x1="555" y1="0" x2="555" y2="800" stroke="#f28c38" stroke-width="1" opacity="0.08"/><rect x="170" y="220" width="260" height="300" rx="48" fill="#1b2a2e"/><rect x="170" y="220" width="260" height="300" rx="48" fill="none" stroke="#d8a24a" stroke-width="5" opacity="0.8"/><rect x="140" y="330" width="30" height="90" rx="10" fill="#1b2a2e"/><rect x="430" y="330" width="30" height="90" rx="10" fill="#1b2a2e"/><line x1="300" y1="220" x2="300" y2="160" stroke="#d8a24a" stroke-width="6"/><circle cx="300" cy="150" r="12" fill="#f28c38"/><circle cx="245" cy="320" r="34" fill="#f28c38"/><circle cx="355" cy="320" r="34" fill="#f28c38"/><circle cx="245" cy="320" r="14" fill="#08100f"/><circle cx="355" cy="320" r="14" fill="#08100f"/><rect x="240" y="400" width="120" height="26" rx="10" fill="#0d1719"/><line x1="252" y1="406" x2="252" y2="420" stroke="#d8a24a" stroke-width="3" opacity="0.6"/><line x1="276" y1="406" x2="276" y2="420" stroke="#d8a24a" stroke-width="3" opacity="0.6"/><line x1="300" y1="406" x2="300" y2="420" stroke="#d8a24a" stroke-width="3" opacity="0.6"/><line x1="324" y1="406" x2="324" y2="420" stroke="#d8a24a" stroke-width="3" opacity="0.6"/><line x1="348" y1="406" x2="348" y2="420" stroke="#d8a24a" stroke-width="3" opacity="0.6"/><path d="M120 600 H240 V540 H360 V600 H480" stroke="#f28c38" stroke-width="3" fill="none" opacity="0.5"/><circle cx="120" cy="600" r="6" fill="#f28c38"/><circle cx="480" cy="600" r="6" fill="#f28c38"/><circle cx="300" cy="540" r="6" fill="#f28c38"/>
+  <rect y="520" width="600" height="280" fill="url(#bottomFade)"/>
+  <rect width="600" height="800" fill="url(#vignette)"/>
+  <rect width="600" height="800" filter="url(#grain)" opacity="0.05" style="mix-blend-mode:overlay"/>
+  <rect x="24" y="24" width="552" height="752" fill="none" stroke="#d8a24a" stroke-opacity="0.5" stroke-width="2"/>
+<rect x="32" y="32" width="536" height="736" fill="none" stroke="#d8a24a" stroke-opacity="0.2" stroke-width="1"/>
+<rect width="26" height="800" fill="url(#spine)"/>
+<line x1="26" y1="0" x2="26" y2="800" stroke="#d8a24a" stroke-opacity="0.4" stroke-width="1.5"/>
+<path d="M300 39 L305 44 L300 49 L295 44 Z" fill="#d8a24a" opacity="0.7"/>
+<path d="M300 751 L305 756 L300 761 L295 756 Z" fill="#d8a24a" opacity="0.7"/>
+
+</svg>

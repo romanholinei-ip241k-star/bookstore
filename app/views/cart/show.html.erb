@@ -1,0 +1,59 @@
+<% content_for :title, "Кошик — Книжковий куточок" %>
+<h1>Кошик</h1>
+
+<% if @items.empty? %>
+  <p class="empty">Ваш кошик порожній. <%= link_to "Перейти до каталогу", books_path %></p>
+<% else %>
+  <table class="table cart-table">
+    <thead>
+      <tr><th>Книга</th><th>Ціна</th><th>Кількість</th><th>Сума</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @items.each do |book, qty| %>
+        <tr>
+          <td>
+            <div class="cart-book">
+              <%= link_to book_path(book), class: "cart-cover" do %>
+                <%= book_cover(book, size: :xs) %>
+              <% end %>
+              <div>
+                <%= link_to book.title, book_path(book) %><br>
+                <span class="muted"><%= book.author.name %></span>
+              </div>
+            </div>
+          </td>
+          <td><%= money(book.price) %></td>
+          <td>
+            <%= form_with url: update_cart_path(book_id: book.id), method: :patch, class: "qty-form" do |f| %>
+              <%= f.number_field :quantity, value: qty, min: 0, max: book.stock,
+                                 "aria-label": "Кількість «#{book.title}»" %>
+              <%= f.submit "OK", class: "btn btn-sm" %>
+            <% end %>
+            <% if qty >= book.stock %>
+              <span class="muted small">максимум <%= book.stock %> шт.</span>
+            <% end %>
+          </td>
+          <td><strong><%= money(book.price * qty) %></strong></td>
+          <td>
+            <%= button_to "✕", remove_cart_path(book_id: book.id), method: :delete,
+                          class: "btn-link", "aria-label": "Видалити «#{book.title}»" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" class="right">Разом:</td>
+        <td colspan="2"><strong class="price"><%= money(current_cart.total) %></strong></td>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="hint">
+    Доставка безкоштовна від <%= money(Order::FREE_SHIPPING_THRESHOLD) %>, інакше — за тарифом перевізника.
+  </p>
+
+  <div class="actions">
+    <%= button_to "Очистити кошик", clear_cart_path, method: :delete, class: "btn btn-light" %>
+    <%= link_to "Оформити замовлення", new_order_path, class: "btn btn-lg" %>
+  </div>
+<% end %>

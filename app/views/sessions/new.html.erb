@@ -1,0 +1,15 @@
+<% content_for :title, "Вхід — Книжковий куточок" %>
+<div class="auth-box">
+  <h1>Вхід</h1>
+  <%= form_with url: login_path, class: "form" do |f| %>
+    <label>Email
+      <%= f.email_field :email, value: params[:email], autofocus: true,
+                        required: true, autocomplete: "email" %>
+    </label>
+    <label>Пароль
+      <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+    </label>
+    <%= f.submit "Увійти", class: "btn btn-lg" %>
+  <% end %>
+  <p class="muted">Немає акаунта? <%= link_to "Зареєструватися", signup_path %></p>
+</div>

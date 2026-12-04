@@ -1,0 +1,89 @@
+<% content_for :title, "Оформлення замовлення — Книжковий куточок" %>
+<h1>Оформлення замовлення</h1>
+<p class="muted">Заповніть контактні дані — ми зв'яжемося для підтвердження доставки.</p>
+
+<div class="checkout">
+  <%= form_with model: @order, class: "form" do |f| %>
+    <% if @order.errors.any? %>
+      <div class="flash flash-alert">
+        <ul>
+          <% @order.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <label>Ім'я та прізвище
+      <%= f.text_field :customer_name, required: true, autocomplete: "name" %>
+    </label>
+    <label>Email
+      <%= f.email_field :email, required: true, autocomplete: "email" %>
+    </label>
+    <label>Телефон
+      <%= f.telephone_field :phone, autocomplete: "tel", placeholder: "+380…" %>
+    </label>
+    <label>Адреса доставки
+      <%= f.text_area :address, rows: 3, required: true, autocomplete: "street-address" %>
+    </label>
+
+    <% unless logged_in? %>
+      <p class="hint">
+        Оформлюєте як гість. <%= link_to "Увійдіть", login_path %>,
+        щоб бачити історію замовлень.
+      </p>
+    <% end %>
+
+    <div class="form-actions">
+      <%= f.submit "Підтвердити замовлення", class: "btn btn-lg" %>
+      <%= link_to "Назад до кошика", cart_path, class: "btn btn-light btn-lg" %>
+    </div>
+  <% end %>
+
+  <aside class="summary">
+    <h3>Ваше замовлення</h3>
+    <% cart_total = current_cart.total %>
+    <% discount = @discount.to_d %>
+    <ul>
+      <% current_cart.items.each do |book, qty| %>
+        <li>
+          <span class="summary-book">
+            <%= book_cover(book, size: :xs) %>
+            <span><%= book.title %> × <%= qty %></span>
+          </span>
+          <span><%= money(book.price * qty) %></span>
+        </li>
+      <% end %>
+      <li>
+        <span>Доставка</span>
+        <span><%= free_shipping?(cart_total - discount) ? "Безкоштовно" : "За тарифом перевізника" %></span>
+      </li>
+      <% if discount.positive? %>
+        <li class="summary-discount">
+          <span>Знижка за промокодом <%= @promo_code.code %></span>
+          <span>−<%= money(discount) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <p class="total">Разом: <strong><%= money(cart_total - discount) %></strong></p>
+
+    <div class="promo-box">
+      <% if @promo_code %>
+        <p class="promo-applied">
+          Промокод <strong><%= @promo_code.code %></strong> діє: −<%= @promo_code.discount_percent %>%
+        </p>
+        <%= button_to "Прибрати промокод", remove_promo_path, method: :delete,
+                      class: "btn btn-light btn-sm" %>
+      <% else %>
+        <%= form_with url: apply_promo_path, method: :post, class: "promo-form" do |f| %>
+          <%= f.text_field :promo_code, placeholder: "Промокод", maxlength: 20,
+                           "aria-label": "Промокод" %>
+          <%= f.submit "Застосувати", class: "btn btn-sm" %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <p class="hint">
+      <%= shipping_note(cart_total - discount) %>
+      Доставка Новою поштою або Укрпоштою. Оплата при отриманні.
+    </p>
+  </aside>
+</div>

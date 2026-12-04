@@ -1,0 +1,91 @@
+<% content_for :title, "Книги — Адмін-панель" %>
+
+<div class="admin-head">
+  <div>
+    <h1>Книги</h1>
+    <p class="muted">Керування каталогом, цінами, складом і позначкою «Хіт».</p>
+  </div>
+  <div class="admin-head-actions">
+    <%= link_to "+ Додати книгу", new_book_path, class: "btn" %>
+    <%= link_to "← До адмінки", admin_root_path, class: "btn btn-light" %>
+  </div>
+</div>
+
+<section class="stats stats-compact">
+  <div class="stat">
+    <div class="label">Усього книг</div>
+    <div class="value"><%= @books_count %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Хіти</div>
+    <div class="value"><%= @featured_count %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Мало на складі</div>
+    <div class="value"><%= @low_stock_count %></div>
+  </div>
+</section>
+
+<%= form_with url: admin_books_path, method: :get, class: "form admin-filter" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Назва, автор або ISBN…",
+                     "aria-label": "Пошук книг" %>
+  <label class="checkbox">
+    <%= f.check_box :featured, checked: params[:featured] == "1", value: "1" %>
+    <span>Лише хіти</span>
+  </label>
+  <%= f.submit "Фільтрувати", class: "btn btn-light" %>
+  <% if params[:q].present? || params[:featured] == "1" %>
+    <%= link_to "Скинути", admin_books_path, class: "btn btn-light" %>
+  <% end %>
+<% end %>
+
+<% if @books.empty? %>
+  <p class="empty">За цими умовами книг не знайдено.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Обкладинка</th>
+        <th>Книга</th>
+        <th>Категорія</th>
+        <th>Ціна</th>
+        <th>Склад</th>
+        <th>Хіт</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @books.each do |book| %>
+        <tr>
+          <td class="cover-cell"><%= book_cover(book, size: :sm) %></td>
+          <td>
+            <strong><%= link_to book.title, edit_book_path(book) %></strong><br>
+            <span class="muted small"><%= book.author.name %></span>
+          </td>
+          <td><%= book.category.name %></td>
+          <td><%= money(book.price) %></td>
+          <td>
+            <% if book.stock.zero? %>
+              <span class="status status-cancelled">Немає</span>
+            <% elsif book.stock <= 3 %>
+              <span class="status status-pending"><%= book.stock %> шт.</span>
+            <% else %>
+              <span class="status status-completed"><%= book.stock %> шт.</span>
+            <% end %>
+          </td>
+          <td>
+            <% if book.featured? %>
+              <span class="badge-featured">Хіт</span>
+            <% else %>
+              <span class="muted small">—</span>
+            <% end %>
+          </td>
+          <td class="row-actions">
+            <%= link_to "Редагувати", edit_book_path(book), class: "btn btn-light btn-sm" %>
+            <%= link_to "На сайті", book_path(book), class: "btn btn-light btn-sm" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

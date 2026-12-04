@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <title><%= content_for(:title) || "Книжковий куточок" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Книжковий інтернет-магазин: каталог книг, кошик, оформлення замовлення та адмін-панель.">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+
+  <body style="--hero-art: url('<%= asset_path("hero-bookshelf.svg") %>')">
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+
+    <div class="topbar">
+      <div class="container">
+        <span>🚚 Безкоштовна доставка від 1000 грн</span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-row">
+        <%= link_to root_path, class: "logo", "aria-label": "На головну" do %>
+          <span class="logo-mark" aria-hidden="true">📖</span>
+          <span>Книжковий <em>куточок</em></span>
+        <% end %>
+
+        <%= form_with url: books_path, method: :get, class: "search-form", role: "search" do |f| %>
+          <%= f.search_field :q, value: params[:q], placeholder: "Назва, автор або ISBN…",
+                             "aria-label": "Пошук книг" %>
+          <%= f.submit "Знайти" %>
+        <% end %>
+
+        <nav aria-label="Головна навігація">
+          <%= link_to "Каталог", books_path %>
+          <% if logged_in? %>
+            <%= link_to "Мої замовлення", orders_path %>
+          <% end %>
+          <% if admin? %>
+            <%= link_to "Адмінка", admin_root_path, class: "nav-admin" %>
+            <%= link_to "Книги", admin_books_path, class: "nav-admin" %>
+            <%= link_to "+ Книга", new_book_path, class: "nav-admin" %>
+          <% end %>
+          <%= link_to cart_path, class: "cart-link" do %>
+            <span aria-hidden="true">🛒</span> Кошик
+            <% cart_count = current_cart.count %>
+            <% if cart_count.positive? %>
+              <span class="badge" aria-label="Товарів у кошику: <%= cart_count %>"><%= cart_count %></span>
+            <% end %>
+          <% end %>
+          <% if logged_in? %>
+            <span class="user-name">👤 <%= current_user.name %><%= " (адмін)" if admin? %></span>
+            <%= button_to "Вийти", logout_path, method: :delete, class: "btn btn-light btn-sm" %>
+          <% else %>
+            <%= link_to "Увійти", login_path %>
+            <%= link_to "Реєстрація", signup_path, class: "btn btn-sm" %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" id="main">
+      <div aria-live="polite">
+        <% if notice %><div class="flash flash-notice"><%= notice %></div><% end %>
+        <% if alert %><div class="flash flash-alert"><%= alert %></div><% end %>
+      </div>
+      <%= yield %>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <h3>📖 Книжковий куточок</h3>
+            <p>Класика, фентезі, наука й програмування — з доставкою по всій Україні. Навчальний проєкт на Ruby on Rails.</p>
+          </div>
+          <div>
+            <h4>Каталог</h4>
+            <ul>
+              <% nav_categories.each do |category| %>
+                <li><%= link_to category.name, books_path(category_id: category.id) %></li>
+              <% end %>
+            </ul>
+          </div>
+          <div>
+            <h4>Покупцям</h4>
+            <ul>
+              <li><%= link_to "Кошик", cart_path %></li>
+              <li><%= link_to "Мої замовлення", orders_path %></li>
+              <li><%= link_to "Увійти", login_path %></li>
+              <li><%= link_to "Реєстрація", signup_path %></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <%= Date.current.year %> Книжковий куточок</span>
+          <span>Навчальний проєкт · Ruby on Rails 7.1 · PostgreSQL</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
