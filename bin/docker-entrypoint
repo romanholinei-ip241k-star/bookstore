@@ -3,6 +3,12 @@
 # If running the rails server then create or migrate existing database
 if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
   ./bin/rails db:prepare
+
+  # Перший запуск у production: засіяти каталог, лише якщо база порожня.
+  # Повторні деплої не перезаписують дані.
+  if [ "${SEED_ON_BOOT:-0}" == "1" ] && [ "$(./bin/rails runner 'print Book.count')" == "0" ]; then
+    ./bin/rails db:seed
+  fi
 fi
 
 exec "${@}"

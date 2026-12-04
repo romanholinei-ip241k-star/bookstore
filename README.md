@@ -162,6 +162,28 @@ ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='дуже-надійний-паро
 
 ## Розгортання на Render
 
+### Варіант 1 — Blueprint (рекомендовано)
+
+У репозиторії є `render.yaml`. Він створює:
+
+- web-сервіс `bookstore` (Docker, план free);
+- PostgreSQL `bookstore-db` (план free);
+- змінні `DATABASE_URL`, `SEED_ON_BOOT=1`, `WEB_CONCURRENCY=1`,
+  `RAILS_MAX_THREADS=5`.
+
+Кроки:
+
+1. Render → **New** → **Blueprint**.
+2. Виберіть репозиторій `bookstore` і натисніть **Apply**.
+3. Введіть значення:
+   - `RAILS_MASTER_KEY` — вміст файлу `config/master.key`;
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — дані адміністратора.
+4. Дочекайтеся деплою. Entrypoint виконає `db:prepare`, а якщо база порожня —
+   ще й `db:seed` (каталог книг + адміністратор).
+5. Відкрийте URL сервісу. Health check — `/up`.
+
+### Варіант 2 — вручну
+
 1. Створіть PostgreSQL і додайте його Internal Database URL у змінну
    `DATABASE_URL`.
 2. Додайте змінні середовища:
@@ -170,16 +192,18 @@ ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='дуже-надійний-паро
      не комітиться);
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — для створення адміністратора під час
      першого сіду;
+   - `SEED_ON_BOOT=1` — щоб каталог засіявся автоматично на порожній базі;
    - за потреби `RAILS_MAX_THREADS`, `WEB_CONCURRENCY`.
-3. Для ActiveStorage підключіть **Persistent Disk** до `/rails/storage`
-   (або налаштуйте S3-сумісне сховище). Без постійного диска завантажені
-   обкладинки зникнуть після redeploy.
-4. Build виконується за `Dockerfile`, start command — `./bin/rails server`.
-   Entrypoint сам виконує `db:prepare`.
-5. Після першого деплою запустіть `bin/rails db:seed` з `ADMIN_EMAIL` і
-   `ADMIN_PASSWORD`. Сіди створять каталог книг, але не створять демо-покупця
-   чи демо-замовлення у production.
-6. Health check — `/up`.
+3. Build виконується за `Dockerfile`, start command — `./bin/rails server`.
+   Entrypoint сам виконує `db:prepare` і, за `SEED_ON_BOOT=1`, перший сід.
+4. Health check — `/up`.
+
+> **Обмеження безкоштовного плану Render:**
+> - PostgreSQL видаляється через 30 днів після створення;
+> - web-сервіс засинає після ~15 хвилин без запитів (перший запит довший);
+> - немає Persistent Disk, тому завантажені через адмінку обкладинки зникнуть
+>   після redeploy. Вбудовані SVG-обкладинки з репозиторію зберігаються.
+>   Для постійного зберігання підключіть диск або S3-сумісне сховище.
 
 > Не комітьте `config/master.key`, `.env*` і `storage/*.sqlite3`.
 > Для production використовуйте лише PostgreSQL, а не SQLite.

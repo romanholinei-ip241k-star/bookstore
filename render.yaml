@@ -1,0 +1,37 @@
+# Blueprint для Render: https://render.com/docs/blueprint-spec
+#
+# Створює веб-сервіс (Docker) і безкоштовну PostgreSQL.
+# Значення з `sync: false` Render запитає під час створення сервісу.
+databases:
+  - name: bookstore-db
+    databaseName: bookstore
+    user: bookstore
+    plan: free
+
+services:
+  - type: web
+    name: bookstore
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookstore-db
+          property: connectionString
+      # Вміст файлу config/master.key (не комітиться в репозиторій).
+      - key: RAILS_MASTER_KEY
+        sync: false
+      # Створюються під час першого сіду бази.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Засіяти каталог книг, якщо база порожня (лише перший запуск).
+      - key: SEED_ON_BOOT
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: RAILS_MAX_THREADS
+        value: "5"
