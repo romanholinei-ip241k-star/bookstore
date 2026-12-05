@@ -9,6 +9,10 @@ if [ "${1}" == "./bin/rails" ] && [ "${2}" == "server" ]; then
   if [ "${SEED_ON_BOOT:-0}" == "1" ] && [ "$(./bin/rails runner 'print Book.count')" == "0" ]; then
     ./bin/rails db:seed
   fi
+
+  # Адміністратор завжди відповідає ADMIN_EMAIL/ADMIN_PASSWORD з оточення.
+  # Це створює його, навіть якщо база вже була засіяна без цих змінних.
+  ./bin/rails admin:ensure
 fi
 
 exec "${@}"
